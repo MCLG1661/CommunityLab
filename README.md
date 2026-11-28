@@ -9,7 +9,7 @@ Projeto desenvolvido no Hackathon ONE G10 — Equipe 18 | Oracle Next Education,
 
 > MVP em evolução. Homologação operacional integral pendente. A IA sugere; pessoas verificam, decidem e autorizam.
 
-## English overview
+## English Overview
 
 A collaborative ONE G10 hackathon project that turns digital community interactions into traceable success stories and editorial suggestions. The documented MVP combines CSV/JSON ingestion, LLM analysis, human review and Oracle Cloud Infrastructure storage. My role was Project Manager, coordinating delivery and acceptance criteria with the team. This personal repository incorporates the consolidated team code; final operational acceptance remains pending. See the [team repository](https://github.com/No-Country-simulation/G10-Brasil-Equipe-18) for collaborative development.
 
