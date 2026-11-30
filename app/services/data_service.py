@@ -473,6 +473,7 @@ def salvar_no_oci(pacotes, lote_id, historias=None, natureza_dados=None, *, orig
         return [
             {
                 **dict(pacote),
+                "lote": lote_id,
                 "status": "falhou",
                 "persistencia": "nenhuma",
                 "motivo": "Sem conteudo para gravar: a analise nao foi informada",
@@ -486,6 +487,7 @@ def salvar_no_oci(pacotes, lote_id, historias=None, natureza_dados=None, *, orig
         return [
             {
                 **dict(pacote),
+                "lote": lote_id,
                 "status": "falhou",
                 "persistencia": "nenhuma",
                 "motivo": "Conteudo em formato invalido: esperada uma lista de historias",
@@ -518,6 +520,7 @@ def salvar_no_oci(pacotes, lote_id, historias=None, natureza_dados=None, *, orig
         return [
             {
                 **dict(pacote),
+                "lote": lote_id,
                 "status": "falhou",
                 "persistencia": "simulada",
                 "motivo": ULTIMO_ERRO_OCI or "OCI indisponivel: credencial nao configurada",
@@ -572,41 +575,18 @@ def salvar_no_oci(pacotes, lote_id, historias=None, natureza_dados=None, *, orig
 
 
 def reenviar_pacote(pacote):
-    """Tenta gravar de novo um pacote que falhou."""
-    armazenamento = _storage()
-    if armazenamento is None:
-        novo = dict(pacote)
-        novo.update(
-            {
-                "status": "falhou",
-                "persistencia": "simulada",
-                "motivo": ULTIMO_ERRO_OCI or "OCI indisponivel: credencial nao configurada",
-                "data": None,
-                "tamanho": None,
-            }
-        )
-        return novo
+    """Bloqueia reenvio sem o conteúdo integral do lote.
 
-    lote = pacote.get("lote") or ""
-    caminho = armazenamento.caminho_do_lote(lote, pacote.get("caminho"))
-    try:
-        resultado = armazenamento.salvar_objeto(caminho, pacote)
-    except Exception as erro:
-        _registrar_erro_oci(erro)
-        novo = dict(pacote)
-        novo.update({"status": "falhou", "persistencia": "real", "motivo": str(erro)})
-        return novo
+    Metadados do Histórico não são um pacote de distribuição.
+    """
     novo = dict(pacote)
-    novo.update(
-        {
-            "caminho": caminho,
-            "status": "salvo",
-            "persistencia": "real",
-            "motivo": None,
-            "data": _data_br(resultado.get("salvo_em")),
-            "tamanho": resultado.get("tamanho"),
-        }
-    )
+    novo.update({
+        "status": "falhou",
+        "persistencia": "nenhuma",
+        "motivo": "Reenvio bloqueado: conteúdo integral do lote necessário.",
+        "data": None,
+        "tamanho": None,
+    })
     return novo
 
 

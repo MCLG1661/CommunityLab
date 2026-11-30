@@ -525,7 +525,7 @@ def _normalizar(historias: list, interacoes: list, *, sal=None) -> list:
     return saida
 
 
-def analisar(interacoes: list, maximo: int = MAXIMO_HISTORIAS, timeout: int = 60, *, natureza_dados: str = "nao_informado") -> ResultadoAnalise:
+def analisar(interacoes: list, maximo: int = MAXIMO_HISTORIAS, timeout: int | None = None, *, natureza_dados: str = "nao_informado") -> ResultadoAnalise:
     """Envia as interações ao LLMProvider (com fallback automático) e devolve as histórias no contrato do front."""
     if not interacoes:
         raise ErroAnalise("Nenhuma interação para analisar.")
@@ -563,9 +563,9 @@ def analisar(interacoes: list, maximo: int = MAXIMO_HISTORIAS, timeout: int = 60
             }
         )
 
-    from services.llm_provider import LLMProvider, ErroProvedor
+    from services.llm_provider import LLMProvider, ErroProvedor, _timeout_configurado
     # Instancia o provedor (ele já lê as chaves e gerencia a ordem e falhas)
-    provider = LLMProvider(timeout=timeout)
+    provider = LLMProvider(timeout=_timeout_configurado() if timeout is None else timeout)
 
     try:
         # O prompt do sistema e o payload dos dados

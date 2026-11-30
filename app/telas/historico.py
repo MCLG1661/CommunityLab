@@ -137,7 +137,8 @@ def _dialogo_reabrir(caminho, lote):
 def _tentar_de_novo(indice):
     ss = st.session_state
     ss.pacotes_oci[indice] = svc.reenviar_pacote(ss.pacotes_oci[indice])
-    ss.toast = "Pacote salvo no OCI."
+    ss.toast = ("Pacote salvo no OCI." if ss.pacotes_oci[indice].get("status") == "salvo"
+                else "Gravação não confirmada no OCI.")
 
 
 def _reconectar():
@@ -176,9 +177,9 @@ def _tabela(pacotes):
         st.divider()
         c = st.columns(larguras)
         c[0].markdown(f'📄 {p["caminho"]}')
-        c[1].markdown(f'<span class="cl-muted">{p["lote"]}</span>', unsafe_allow_html=True)
-        c[2].markdown(f'<span class="cl-muted">{p["data"] or "Não salvo"}</span>', unsafe_allow_html=True)
-        c[3].markdown(f'<span class="cl-muted">{p["tamanho"] or "–"}</span>', unsafe_allow_html=True)
+        c[1].markdown(f'<span class="cl-muted">{esc(p.get("lote") or ss.get("lote_id") or "–")}</span>', unsafe_allow_html=True)
+        c[2].markdown(f'<span class="cl-muted">{esc(p.get("data") or "Não salvo")}</span>', unsafe_allow_html=True)
+        c[3].markdown(f'<span class="cl-muted">{esc(p.get("tamanho") or "–")}</span>', unsafe_allow_html=True)
         if p["status"] == "salvo":
             c[4].markdown(chip("Salvo com sucesso", "green"), unsafe_allow_html=True)
             a1, a2, a3 = c[5].columns(3)
@@ -197,7 +198,7 @@ def _tabela(pacotes):
                 _dialogo_json(p["caminho"])
         else:
             c[4].markdown(chip("Falhou", "red"), unsafe_allow_html=True)
-            c[5].button("↻ Tentar novamente", key=f"retry_{p['caminho']}", on_click=_tentar_de_novo, args=(i,))
+            c[5].caption("Gravação não confirmada. Mantenha a sessão aberta.")
     if not visiveis:
         st.caption("Nenhum pacote neste filtro.")
     st.divider()
@@ -240,7 +241,7 @@ def render():
     # Em modo demonstração (MODO_DEMONSTRACAO), oculta erro de credencial
     # Fora do modo demonstração, mostra erro de credencial explicitamente
     if deve_exibir_erro(motivo_erro, MODO_DEMONSTRACAO):
-        caixa("red", f"<b>Falha ao consultar o bucket</b><br>{motivo_erro}")
+        caixa("red", f"<b>Falha ao consultar o bucket</b><br>{esc(motivo_erro)}")
     if estado == "Erro de conexão":
         c1, c2 = st.columns([4, 1])
         with c1:
