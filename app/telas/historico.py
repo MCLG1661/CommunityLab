@@ -81,7 +81,7 @@ def aplicar_lote_recuperado(ss, lote):
 
     ss.lote_id = lote["lote_id"]
     ss.historias = lote["historias"]
-    ss.arquivo = {"nome": f"Lote {lote['lote_id']} reaberto do Histórico", "tamanho": "", "origem": "Histórico (OCI)"}
+    ss.arquivo = {"nome": f"Lote {lote['lote_id']} reaberto do Histórico", "tamanho": "", "origem": f"Histórico ({svc.storage_label()})"}
     ss.proc_status = "concluido"
     ss.proc_etapas = ["concluida"] * 6
     ss.proc_origem_analise = lote.get("origem_analise") or ""
@@ -137,8 +137,8 @@ def _dialogo_reabrir(caminho, lote):
 def _tentar_de_novo(indice):
     ss = st.session_state
     ss.pacotes_oci[indice] = svc.reenviar_pacote(ss.pacotes_oci[indice])
-    ss.toast = ("Pacote salvo no OCI." if ss.pacotes_oci[indice].get("status") == "salvo"
-                else "Gravação não confirmada no OCI.")
+    ss.toast = (f"Pacote salvo em {svc.storage_label()}." if ss.pacotes_oci[indice].get("status") == "salvo"
+                else f"Gravação não confirmada em {svc.storage_label()}.")
 
 
 def _reconectar():
@@ -147,7 +147,7 @@ def _reconectar():
 
 def _metricas(bucket, lotes, legenda_lotes, ultima, legenda_ultima, skeleton=False):
     c1, c2, c3 = st.columns(3)
-    itens = [(c1, "Bucket", bucket, "Object Storage"), (c2, "Lotes salvos", lotes, legenda_lotes),
+    itens = [(c1, "Bucket", bucket, "Disco local" if svc.storage_backend() == "local" else "Object Storage"), (c2, "Lotes salvos", lotes, legenda_lotes),
              (c3, "Última gravação", ultima, legenda_ultima)]
     for coluna, rotulo, grande, legenda in itens:
         with coluna:
@@ -218,7 +218,7 @@ def render():
     estado = valor("demo_estado_oci", "Normal")
     topbar()
     cabecalho("Etapa 4 de 4 · Armazenamento", "Histórico",
-              "Pacotes de histórias, evidências e rascunhos salvos no seu bucket.", extra=chip("OCI Always Free", "green"))
+              "Pacotes de histórias, evidências e rascunhos salvos no seu bucket.", extra=chip("Local" if svc.storage_backend() == "local" else "OCI Always Free", "green"))
 
     # Fonte principal e o bucket: recarregar a pagina nao pode esconder o que
     # ja foi gravado. A sessao serve de apoio quando o bucket esta vazio.
@@ -245,7 +245,7 @@ def render():
     if estado == "Erro de conexão":
         c1, c2 = st.columns([4, 1])
         with c1:
-            caixa("red", "<b>Não foi possível consultar o bucket</b><br>Verifique a conexão com a OCI e tente novamente. Os dados atuais não estão disponíveis.")
+            caixa("red", "<b>Não foi possível consultar o bucket</b><br>Verifique a configuração do armazenamento e tente novamente. Os dados atuais não estão disponíveis.")
         with c2:
             st.button("↻ Tentar novamente", on_click=_reconectar)
         _metricas(svc.bucket_atual() or "indisponível", "Indisponível", "Não foi possível atualizar", "Não consultada", "Sem dados atuais do bucket")
