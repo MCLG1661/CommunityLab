@@ -23,7 +23,7 @@ def test_failed_storage_preserves_batch(monkeypatch, historias):
     assert result[0]["tamanho"] is None
 
 
-def test_history_renders_failed_record_without_batch():
+def test_history_renders_failed_record_without_batch(tmp_path):
     script = '''
 from streamlit.testing.v1 import AppTest
 
@@ -44,7 +44,9 @@ assert any("Gravação não confirmada" in c.value for c in at.caption)
 assert not any("Tentar novamente" in b.label for b in at.button)
 '''
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / "app"))
-    result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=60)
+    script_path = tmp_path / "history_regression.py"
+    script_path.write_text(script, encoding="utf-8")
+    result = subprocess.run([sys.executable, str(script_path)], env=env, capture_output=True, text=True, timeout=60)
     assert result.returncode == 0, result.stderr
 
 
