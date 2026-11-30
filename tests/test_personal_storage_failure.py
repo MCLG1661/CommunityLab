@@ -2,7 +2,8 @@ import sys
 from pathlib import Path
 
 import pytest
-from streamlit.testing.v1 import AppTest
+import subprocess
+import os
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
 from services import data_service as svc
@@ -23,21 +24,28 @@ def test_failed_storage_preserves_batch(monkeypatch, historias):
 
 
 def test_history_renders_failed_record_without_batch():
-    def app():
-        import streamlit as st
-        from telas.historico import _tabela
+    script = '''
+from streamlit.testing.v1 import AppTest
 
-        st.session_state.dados = {}
-        st.session_state.lote_id = "LOTE-TESTE"
-        _tabela([{
-            "caminho": "ativos/LOTE-TESTE/pacote-distribuicao.json",
-            "status": "falhou",
-        }])
+def app():
+    import streamlit as st
+    from telas.historico import _tabela
 
-    at = AppTest.from_function(app).run()
-    assert not at.exception
-    assert any("Gravação não confirmada" in c.value for c in at.caption)
-    assert not any("Tentar novamente" in b.label for b in at.button)
+    st.session_state.dados = {}
+    st.session_state.lote_id = "LOTE-TESTE"
+    _tabela([{
+        "caminho": "ativos/LOTE-TESTE/pacote-distribuicao.json",
+        "status": "falhou",
+    }])
+
+at = AppTest.from_function(app).run()
+assert not at.exception
+assert any("Gravação não confirmada" in c.value for c in at.caption)
+assert not any("Tentar novamente" in b.label for b in at.button)
+'''
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parents[1] / "app"))
+    result = subprocess.run([sys.executable, "-c", script], env=env, capture_output=True, text=True, timeout=60)
+    assert result.returncode == 0, result.stderr
 
 
 def test_retry_metadata_never_writes(monkeypatch):
