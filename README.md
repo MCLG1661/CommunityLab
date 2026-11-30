@@ -11,7 +11,7 @@ Projeto desenvolvido no Hackathon ONE G10 — Equipe 18 | Oracle Next Education,
 
 ## English Overview
 
-A collaborative ONE G10 hackathon project that turns digital community interactions into traceable success stories and editorial suggestions. The documented MVP combines CSV/JSON ingestion, LLM analysis, human review and Oracle Cloud Infrastructure storage. My role was Project Manager, coordinating delivery and acceptance criteria with the team. This personal repository incorporates the consolidated team code; local functional acceptance was completed on 30 November 2026 with synthetic inputs, live Cohere analysis and local storage. Independent OCI acceptance remains pending. See the [team repository](https://github.com/No-Country-simulation/G10-Brasil-Equipe-18) for collaborative development.
+A collaborative ONE G10 hackathon project that turns digital community interactions into traceable success stories and editorial suggestions. The documented MVP combines CSV/JSON ingestion, LLM analysis, human review and local or Oracle Cloud Infrastructure storage. My role was Project Manager, coordinating delivery and acceptance criteria with the team. This personal repository incorporates the consolidated team code; local functional acceptance was completed on 30 November 2026 with synthetic inputs, live Cohere analysis and local storage. Independent OCI acceptance remains pending. See the [team repository](https://github.com/No-Country-simulation/G10-Brasil-Equipe-18) for collaborative development.
 
 
 [Business Case Study — English](BUSINESS_CASE.md)
@@ -80,10 +80,9 @@ A interface Streamlit utiliza serviços em `app/services` e estado de sessão. O
 | Refatoração e diagnósticos | Integrados (#86) |
 | Ajustes de evidências e curadoria | Integrados (#87) |
 | Política de provedores no Docker | Integrada (#89) |
-
 | Correção CATP-009 | Integrada na cópia pessoal (#3) |
 | Execução Cohere e tratamento de falha de armazenamento | Integrados na cópia pessoal |
-| Armazenamento local independente | Integrado (#5) |
+| Armazenamento local independente | Integrado na cópia pessoal |
 
 Integração de código não equivale a implantação ou aceite operacional. Consulte o [Card 23](https://trello.com/c/dwxU4dBD) para evidências e pendências.
 
@@ -147,7 +146,7 @@ A suíte anterior ao armazenamento local registrou 3.960 testes aprovados. Após
 - Armazenamento local para uso individual; concorrência multiusuário não homologada.
 - OCI independente não homologada; não confundir com a infraestrutura coletiva.
 - A análise real foi testada com dados fictícios; não implica autorização de uso comercial da API ou de dados reais.
-- Foi observado mascaramento excessivo de um trecho como `[NOME]`; a qualidade editorial exige revisão humana.
+- Foi observado mascaramento excessivo da palavra `Comecei` como `[NOME]`; a qualidade editorial exige revisão humana.
 - Licença e direitos de exploração comercial permanecem pendentes de definição com a equipe.
 
 ## Equipe
