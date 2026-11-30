@@ -165,6 +165,7 @@ A suíte anterior ao armazenamento local registrou 3.960 testes aprovados. Após
 | Tissiany Delmiro | Full Stack Developer |
 | Jaqueline de Lira | AI Engineer |
 | Luciene Godoy | Agent Engineer |
+| Ketlyn Barbosa | Machine Learning Engineer (contribuição nas etapas iniciais) |
 
 ## Colaboração e licença
 
