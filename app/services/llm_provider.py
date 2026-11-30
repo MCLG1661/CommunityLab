@@ -74,6 +74,14 @@ def _max_tokens_configurado() -> int:
     return limite if limite > 0 else MAX_TOKENS_PADRAO
 
 
+def _timeout_configurado(padrao: int = TIMEOUT_PADRAO) -> int:
+    try:
+        valor = int(_cfg("LLM_TIMEOUT_SECONDS", str(padrao)))
+    except (TypeError, ValueError):
+        return padrao
+    return valor if valor > 0 else padrao
+
+
 def _erro_http(provedor: str, status: int) -> ErroProvedor:
     categoria = {401: "autenticacao", 403: "acesso negado", 429: "limite de requisicoes", 503: "indisponibilidade"}.get(status, "falha HTTP")
     return ErroProvedor(f"{provedor} HTTP {status}: {categoria}")
@@ -230,7 +238,7 @@ class LLMProvider:
     cohere_modelo: str = field(default_factory=lambda: _cfg("COHERE_MODEL", COHERE_MODELO_PADRAO))
     groq_modelo: str = field(default_factory=lambda: _cfg("GROQ_MODEL", GROQ_MODELO_PADRAO))
     max_tokens: int = field(default_factory=_max_tokens_configurado)
-    timeout: int = TIMEOUT_PADRAO
+    timeout: int = field(default_factory=_timeout_configurado)
 
     def gerar(self, prompt: str, payload: dict | str, *, natureza_dados: str = "nao_informado") -> ResultadoLLM:
         """Envia prompt + payload ao LLM primário; usa o secundário se falhar.
@@ -252,6 +260,7 @@ class LLMProvider:
 
         provedores = self._ordem_autorizada(natureza_dados)
         erro_primario = ""
+        falhas = []
 
         for idx, (nome, fn, modelo) in enumerate(provedores):
             try:
@@ -272,11 +281,14 @@ class LLMProvider:
                     finish_reason=finish_reason,
                 )
             except (ErroProvedor, requests.RequestException) as e:
-                erro_primario = (str(e) if isinstance(e, ErroProvedor) else _erro_transporte(e))
-                logger.warning("[llm_provider] %s falhou: %s", nome, erro_primario)
+                erro = str(e) if isinstance(e, ErroProvedor) else _erro_transporte(e)
+                if idx == 0:
+                    erro_primario = erro
+                falhas.append(f"{nome}: {erro}")
+                logger.warning("[llm_provider] %s falhou: %s", nome, erro)
 
         raise ErroProvedor(
-            f"Todos os provedores falharam. Último erro: {erro_primario}"
+            "Todos os provedores falharam. " + "; ".join(falhas)
         )
 
     def como_callable(self, *, natureza_dados: str = "nao_informado") -> "Callable[[str], str]":
