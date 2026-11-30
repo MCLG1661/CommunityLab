@@ -38,3 +38,19 @@ def test_history_renders_failed_record_without_batch():
     assert not at.exception
     assert any("Gravação não confirmada" in c.value for c in at.caption)
     assert not any("Tentar novamente" in b.label for b in at.button)
+
+
+def test_retry_metadata_never_writes(monkeypatch):
+    def forbidden():
+        pytest.fail("Metadata-only retry must not access storage")
+
+    monkeypatch.setattr(svc, "_storage", forbidden)
+    original = {"lote": "LOTE-TESTE", "caminho": "ativos/LOTE-TESTE/pacote-distribuicao.json", "status": "falhou"}
+    result = svc.reenviar_pacote(original)
+    assert result["status"] == "falhou"
+    assert result["persistencia"] == "nenhuma"
+    assert result["lote"] == original["lote"]
+    assert result["data"] is None
+    assert result["tamanho"] is None
+    assert "conteúdo integral" in result["motivo"]
+    assert "motivo" not in original
