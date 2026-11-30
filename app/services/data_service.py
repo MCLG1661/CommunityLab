@@ -10,6 +10,7 @@ PROVISÓRIO. Quem define o contrato oficial é o back.
 import csv
 import io
 import json
+import os
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
@@ -268,23 +269,29 @@ ULTIMO_ERRO_TRUNCADO = False  # True quando a falha foi corte por limite de saí
 ULTIMO_ERRO_OCI = ""
 
 
+def storage_backend():
+    return os.environ.get("COMMUNITYLAB_STORAGE_BACKEND", "oci").strip().lower()
+
+
+def storage_label():
+    return "armazenamento local" if storage_backend() == "local" else "OCI"
+
+
 def _storage():
-    """Importa o modulo de storage; None quando indisponivel."""
+    """Seleciona explicitamente o backend, sem fallback silencioso."""
     global ULTIMO_ERRO_OCI
-    try:
-        from . import oci_storage  # import local: evita custo quando nao usado
-    except ImportError:
-        try:
-            from services import oci_storage  # type: ignore
-        except ImportError:
-            return None
-    if not oci_storage.disponivel():
-        motivo = ""
-        if hasattr(oci_storage, "motivo_indisponivel"):
-            motivo = oci_storage.motivo_indisponivel()
-        ULTIMO_ERRO_OCI = motivo or "OCI indisponivel: credencial nao configurada"
+    backend = storage_backend()
+    if backend == "local":
+        from . import local_storage as armazenamento
+    elif backend == "oci":
+        from . import oci_storage as armazenamento
+    else:
+        ULTIMO_ERRO_OCI = "Backend de armazenamento inválido."
         return None
-    return oci_storage
+    if not armazenamento.disponivel():
+        ULTIMO_ERRO_OCI = armazenamento.motivo_indisponivel() or "Armazenamento indisponível."
+        return None
+    return armazenamento
 
 
 def _registrar_erro_oci(erro):

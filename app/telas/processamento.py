@@ -15,7 +15,7 @@ ETAPAS = [
     ("Detecção de histórias", "Identificação de relatos com potencial de marketing.", "detectando histórias"),
     ("Extração de fatos e citações", "Separação de evidências e trechos das mensagens de origem.", "extraindo fatos e citações"),
     ("Geração de ativos", "Criação de rascunhos para revisão humana.", "gerando rascunhos"),
-    ("Salvando no OCI", "Armazenamento das histórias, evidências e rascunhos.", "salvando no OCI"),
+    ("Salvando pacotes", "Armazenamento das histórias, evidências e rascunhos.", "salvando pacotes"),
 ]
 
 VISUAL = {
@@ -98,7 +98,7 @@ def _motivo_falha(pacotes):
         and p.get("motivo")
     ]
 
-    resultado_motivo = "; ".join(dict.fromkeys(motivos)) or "Nem todos os pacotes foram confirmados no OCI."
+    resultado_motivo = "; ".join(dict.fromkeys(motivos)) or f"Nem todos os pacotes foram confirmados em {svc.storage_label()}."
     return resultado_motivo
 
 
@@ -163,7 +163,7 @@ def _desenhar(etapas, botoes):
             if historias_ok:
                 contagem = contagem_ativos_completa(historias, ss.status_curadoria, ss.status_ativos)
                 if persistido:
-                    situacao = situacao_ativos(contagem, "salvos no OCI")
+                    situacao = situacao_ativos(contagem, f"salvos em {svc.storage_label()}")
                 elif com_erro:
                     situacao = situacao_ativos(contagem, "gravação não confirmada")
                 else:
@@ -215,7 +215,7 @@ def _desenhar(etapas, botoes):
             motivo = ss.get("proc_erro_oci", "") or _motivo_falha(pacotes)
             caixa(
                 "red",
-                "<b>Gravação no OCI não confirmada.</b><br>" + esc(motivo)
+                f"<b>Gravação em {svc.storage_label()} não confirmada.</b><br>" + esc(motivo)
                 + "<br>Os resultados permanecem disponíveis nesta sessão. "
                 "Uma nova tentativa não repetirá a análise.",
             )
@@ -224,7 +224,7 @@ def _desenhar(etapas, botoes):
     elif persistido and concluidas == len(etapas):
         caixa(
             "green",
-            "<b>Processamento concluído.</b> Os pacotes foram confirmados no OCI. "
+            f"<b>Processamento concluído.</b> Os pacotes foram confirmados em {svc.storage_label()}. "
             "Agora o time pode revisar os resultados.",
         )
         if botoes:
