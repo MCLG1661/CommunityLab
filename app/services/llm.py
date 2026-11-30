@@ -563,9 +563,9 @@ def analisar(interacoes: list, maximo: int = MAXIMO_HISTORIAS, timeout: int | No
             }
         )
 
-    from services.llm_provider import LLMProvider, ErroProvedor
+    from services.llm_provider import LLMProvider, ErroProvedor, _timeout_configurado
     # Instancia o provedor (ele já lê as chaves e gerencia a ordem e falhas)
-    provider = LLMProvider() if timeout is None else LLMProvider(timeout=timeout)
+    provider = LLMProvider(timeout=_timeout_configurado() if timeout is None else timeout)
 
     try:
         # O prompt do sistema e o payload dos dados
