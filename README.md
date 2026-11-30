@@ -7,11 +7,11 @@ Inteligência artificial aplicada à identificação de histórias de sucesso, g
 
 Projeto desenvolvido no Hackathon ONE G10 — Equipe 18 | Oracle Next Education, Alura e simulação No Country.
 
-> MVP em evolução. Homologação operacional integral pendente. A IA sugere; pessoas verificam, decidem e autorizam.
+> MVP com homologação funcional local em 30/11/2026, utilizando dados fictícios e análise real Cohere. OCI independente não homologada. A IA sugere; pessoas verificam, decidem e autorizam.
 
 ## English Overview
 
-A collaborative ONE G10 hackathon project that turns digital community interactions into traceable success stories and editorial suggestions. The documented MVP combines CSV/JSON ingestion, LLM analysis, human review and Oracle Cloud Infrastructure storage. My role was Project Manager, coordinating delivery and acceptance criteria with the team. This personal repository incorporates the consolidated team code; final operational acceptance remains pending. See the [team repository](https://github.com/No-Country-simulation/G10-Brasil-Equipe-18) for collaborative development.
+A collaborative ONE G10 hackathon project that turns digital community interactions into traceable success stories and editorial suggestions. The documented MVP combines CSV/JSON ingestion, LLM analysis, human review and local or Oracle Cloud Infrastructure storage. My role was Project Manager, coordinating delivery and acceptance criteria with the team. This personal repository incorporates the consolidated team code; local functional acceptance was completed on 30 November 2026 with synthetic inputs, live Cohere analysis and local storage. Independent OCI acceptance remains pending. See the [team repository](https://github.com/No-Country-simulation/G10-Brasil-Equipe-18) for collaborative development.
 
 
 [Business Case Study — English](BUSINESS_CASE.md)
@@ -22,7 +22,7 @@ A collaborative ONE G10 hackathon project that turns digital community interacti
 
 **Business challenge:** transformar interações dispersas de comunidades digitais em histórias e ativos editoriais rastreáveis, com revisão humana e controle de autorização de divulgação.
 
-**Solution:** pipeline de ingestão CSV/JSON, análise com LLMs, geração de sugestões editoriais, curadoria humana e persistência em Oracle Cloud Infrastructure (OCI).
+**Solution:** pipeline de ingestão CSV/JSON, análise com LLMs, geração de sugestões editoriais, curadoria humana e persistência local ou em Oracle Cloud Infrastructure (OCI).
 
 **My role — Project Manager:** coordenação do projeto multidisciplinar, acompanhamento de entregas e critérios de aceitação, articulação das revisões técnicas e preparação da apresentação em colaboração com a equipe. O desenvolvimento é coletivo; os créditos individuais estão na seção Equipe.
 
@@ -44,7 +44,7 @@ Relatos relevantes ficam dispersos nas comunidades digitais. O CommunityLab auxi
 - Análise com Gemini, Cohere ou Groq, conforme configuração e política de dados.
 - Histórias, citações vinculadas à origem, posts, cards, cases e testemunhos estruturados.
 - Estúdio de conteúdo e curadoria humana, com validação factual, aprovação editorial e autorização de divulgação separadas.
-- Persistência de pacotes e recuperação editorial pelo Histórico, com OCI Object Storage quando configurado.
+- Persistência de pacotes e recuperação editorial pelo Histórico, com armazenamento local explícito ou OCI Object Storage quando configurado.
 
 Os ativos são vinculados às mensagens de origem por meio das histórias e evidências; essa rastreabilidade não equivale à validação factual. A recuperação editorial da versão consolidada ainda requer homologação na OCI real. O lote reaberto não restaura o conjunto integral das interações originais.
 
@@ -59,14 +59,14 @@ flowchart TD
  C --> D[Histórias e evidências]
  D --> E[Estúdio]
  E --> F[Curadoria humana]
- F --> G[Pacotes OCI]
+ F --> G[Pacotes locais ou OCI]
  G --> H[Histórico]
  H --> E
 ```
 
 A interface Streamlit utiliza serviços em `app/services` e estado de sessão. Os módulos do pipeline ficam em `src`. O diagrama é funcional, não uma garantia de cobertura de todos os módulos.
 
-## Estado das entregas — 25/11/2026
+## Estado das entregas — 30/11/2026
 
 | Entrega | Situação |
 |---|---|
@@ -77,9 +77,12 @@ A interface Streamlit utiliza serviços em `app/services` e estado de sessão. O
 | Privacidade e governança de provedores | Integradas (#83) |
 | Dependências uv | Integradas (#84) |
 | Centralização de estado | Integrada (#85) |
-| Refatoração e diagnósticos | PR #86 em revisão |
+| Refatoração e diagnósticos | Integrados (#86) |
 | Ajustes de evidências e curadoria | Integrados (#87) |
-| Política de provedores no Docker | PR #89 em revisão |
+| Política de provedores no Docker | Integrada (#89) |
+| Correção CATP-009 | Integrada na cópia pessoal (#3) |
+| Execução Cohere e tratamento de falha de armazenamento | Integrados na cópia pessoal |
+| Armazenamento local independente | Integrado na cópia pessoal |
 
 Integração de código não equivale a implantação ou aceite operacional. Consulte o [Card 23](https://trello.com/c/dwxU4dBD) para evidências e pendências.
 
@@ -93,7 +96,7 @@ Para atualizar dependências, edite o `pyproject.toml`, rode `uv lock` e faça o
 
 No Streamlit Community Cloud, o gerenciador usado é o primeiro arquivo de dependências encontrado, na ordem `uv.lock`, `Pipfile`, `environment.yml`, `requirements.txt` e `pyproject.toml`. Por isso o repositório não deve conter `requirements*.txt`, `Pipfile` nem `environment.yml`. Selecione Python 3.11 ou 3.12 nas configurações do app.
 
-O [guia geral de execução](COMO_RODAR.md) contém instruções históricas; para instalação atual, priorize o fluxo uv acima.
+O [guia geral de execução](COMO_RODAR.md) descreve a execução local independente, incluindo o inicializador Windows.
 
 Na VM, o Dockerfile usa Python 3.11 e instala o projeto com `pip install .`, via setuptools. Esse fluxo não lê o `uv.lock`.
 
@@ -117,7 +120,7 @@ O serviço também suporta:
 
 ## Segurança e responsabilidade
 
-Dados reais exigem autorização explícita dos provedores em `LLM_PROVEDORES_DADOS_REAIS` e sal privado de pseudonimização. A lista vazia não autoriza provedores para dados reais; a propagação dessa variável pelo Docker Compose é objeto do PR #89. Dados de natureza desconhecida não devem ser enviados para análise real. Pseudonimização e mascaramento não garantem anonimização integral. Não versione credenciais, chaves ou dados pessoais. Preserve a revisão humana e a autorização de divulgação.
+Dados reais exigem autorização explícita dos provedores em `LLM_PROVEDORES_DADOS_REAIS` e sal privado de pseudonimização. A lista vazia não autoriza provedores para dados reais; a variável é propagada pelo Docker Compose (#89). Dados de natureza desconhecida não devem ser enviados para análise real. Pseudonimização e mascaramento não garantem anonimização integral. Não versione credenciais, chaves ou dados pessoais. Preserve a revisão humana e a autorização de divulgação.
 
 Veja [privacidade e segurança](docs/security/privacy-hardening.md).
 
@@ -132,13 +135,19 @@ uv run python -m pytest -q
 
 A demonstração de 20/11 utilizou dados fictícios, Gemini e OCI. Resultados de testes pertencem aos respectivos commits e ambientes; não representam aceite geral do MVP.
 
-## Próximas etapas
+## Homologação local — 30/11/2026
 
-- Revisar e integrar os PRs pendentes.
-- Confirmar versão implantada e saúde da VM.
-- Retestar três cenários, formatos editoriais, proteção de dados e recuperação de lotes.
-- Consolidar evidências OCI, CATP e aceite expresso.
-- Definir licença e estratégia de disponibilização com a equipe.
+Com `data/samples/teste_recuperacao.json`, a execução real Cohere concluiu seis etapas, processou três interações em três canais, identificou duas histórias e gerou sete ativos. O Histórico apresentou dois objetos salvos e zero erros. A recuperação após reinicialização e a preservação das decisões de curadoria foram confirmadas pelo operador. Aprovação sem autorização não libera publicação.
+
+A suíte anterior ao armazenamento local registrou 3.960 testes aprovados. Após a integração do armazenamento local, sete testes direcionados passaram; a suíte integrada apresentou um timeout de AppTest, cujo teste passou isoladamente. Não se declara uma execução integral sem falhas para essa revisão.
+
+## Limitações e próximas etapas
+
+- Armazenamento local para uso individual; concorrência multiusuário não homologada.
+- OCI independente não homologada; não confundir com a infraestrutura coletiva.
+- A análise real foi testada com dados fictícios; não implica autorização de uso comercial da API ou de dados reais.
+- Foi observado mascaramento excessivo da palavra `Comecei` como `[NOME]`; a qualidade editorial exige revisão humana.
+- Licença e direitos de exploração comercial permanecem pendentes de definição com a equipe.
 
 ## Equipe
 
