@@ -27,6 +27,7 @@ def test_history_renders_failed_record_without_batch():
         import streamlit as st
         from telas.historico import _tabela
 
+        st.session_state.dados = {}
         st.session_state.lote_id = "LOTE-TESTE"
         _tabela([{
             "caminho": "ativos/LOTE-TESTE/pacote-distribuicao.json",
