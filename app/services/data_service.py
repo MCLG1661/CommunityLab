@@ -473,6 +473,7 @@ def salvar_no_oci(pacotes, lote_id, historias=None, natureza_dados=None, *, orig
         return [
             {
                 **dict(pacote),
+                "lote": lote_id,
                 "status": "falhou",
                 "persistencia": "nenhuma",
                 "motivo": "Sem conteudo para gravar: a analise nao foi informada",
@@ -486,6 +487,7 @@ def salvar_no_oci(pacotes, lote_id, historias=None, natureza_dados=None, *, orig
         return [
             {
                 **dict(pacote),
+                "lote": lote_id,
                 "status": "falhou",
                 "persistencia": "nenhuma",
                 "motivo": "Conteudo em formato invalido: esperada uma lista de historias",
@@ -518,6 +520,7 @@ def salvar_no_oci(pacotes, lote_id, historias=None, natureza_dados=None, *, orig
         return [
             {
                 **dict(pacote),
+                "lote": lote_id,
                 "status": "falhou",
                 "persistencia": "simulada",
                 "motivo": ULTIMO_ERRO_OCI or "OCI indisponivel: credencial nao configurada",
