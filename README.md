@@ -1,13 +1,13 @@
 
 # CommunityLab
 
-[![Version](https://img.shields.io/badge/version-v1.0.0-blue)](https://github.com/MCLG1661/CommunityLab/tree/v1.0.0)
-[![Python](https://img.shields.io/badge/Python-3.11%20%7C%203.12-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![Streamlit](https://img.shields.io/badge/Streamlit-UI-FF4B4B?logo=streamlit&logoColor=white)](https://streamlit.io/)
-[![LLM](https://img.shields.io/badge/LLM-Gemini%20%7C%20Cohere%20%7C%20Groq-6941C6)](#funcionalidades)
-[![Storage](https://img.shields.io/badge/Storage-Local%20%7C%20OCI-00796B)](#funcionalidades)
-[![Validation](https://img.shields.io/badge/Validation-Local%20MVP-2E7D32)](#homologação-local--30112026)
-[![Human review](https://img.shields.io/badge/Governance-Human%20review-555555)](#segurança-e-responsabilidade)
+[![Version](docs/badges/badge-df11fcdd62e9777ae410.svg)](https://github.com/MCLG1661/CommunityLab/tree/v1.0.0)
+[![Python](docs/badges/badge-cef903e6a2689dabf0be.svg)](https://www.python.org/)
+[![Streamlit](docs/badges/badge-d044d26a703b6ea79bed.svg)](https://streamlit.io/)
+[![LLM](docs/badges/badge-c7fce01807d25b6b0b79.svg)](#funcionalidades)
+[![Storage](docs/badges/badge-338a1cf5b7faec027685.svg)](#funcionalidades)
+[![Validation](docs/badges/badge-bd1c89ce73fe4a76d0f8.svg)](#homologação-local--30112026)
+[![Human review](docs/badges/badge-e978b527cd05e98eeb25.svg)](#segurança-e-responsabilidade)
 
 **Community Intelligence & Marketing Enablement**
 
