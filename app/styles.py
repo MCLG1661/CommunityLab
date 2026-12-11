@@ -152,6 +152,9 @@ mark {background:#DDD6FE; color:inherit; padding:1px 2px; border-radius:3px;}
 
 .cl-skel {height:14px; border-radius:6px; background:linear-gradient(90deg,#E2E8F0 25%,#F8FAFC 37%,#E2E8F0 63%); background-size:400% 100%; animation:sk 1.4s ease infinite; margin:8px 0;}
 @keyframes sk {0% {background-position:100% 50%;} 100% {background-position:0 50%;}}
+/* Prime portfolio workspace — CommunityLab retains its violet identity. */
+.stApp{background:#f3f6fb}.block-container{padding-top:2rem;padding-bottom:3rem}.cl-topbar{flex-wrap:wrap;gap:8px}.cl-titulo{font-size:clamp(25px,3vw,36px);line-height:1.2;overflow-wrap:anywhere}.cl-sub{color:#475569}.cl-hero{background:radial-gradient(ellipse at top right,#285e80,transparent 65%),linear-gradient(120deg,#101b32,#30245c);border-radius:22px;padding:clamp(20px,4vw,36px);color:#fff;margin-bottom:20px}.cl-hero h2{color:white;font-size:clamp(24px,3vw,38px);line-height:1.2;margin:10px 0}.cl-hero p{color:#e2e8f0;margin:8px 0}.cl-hero a{color:#bae6fd}.cl-kicker{color:#a5f3fc;font-size:12px;letter-spacing:.12em;font-weight:700}.cl-feedback{border-left:4px solid #7c3aed;background:#f5f3ff;padding:16px;border-radius:12px}.cl-feedback h3{margin:0;color:#14213d}.cl-feedback p{color:#475569;margin:6px 0}.cl-table{display:block;overflow-x:auto}.cl-step{flex-wrap:wrap}.cl-kv{flex-wrap:wrap}.cl-kv span:first-child{flex-shrink:1}[data-testid="stMetric"]{border-radius:14px}[data-testid="stVerticalBlockBorderWrapper"]{border-radius:16px}button:focus-visible,a:focus-visible{outline:3px solid #0284c7;outline-offset:3px}@media(max-width:640px){.block-container{padding:1rem 1rem 2rem}.cl-topbar{font-size:12px}.cl-cardativo{padding:16px}.cl-hero{border-radius:16px}.cl-kv span:last-child{text-align:left}.cl-step .txt{min-width:120px}}@media(prefers-reduced-motion:reduce){.cl-skel{animation:none}}
+
 """
 
 
