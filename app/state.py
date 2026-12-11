@@ -224,7 +224,7 @@ def legenda_ativos(contagem):
     Returns:
         str: legenda formatada (ex: "5 rascunhos aguardando revisão humana · 1 aprovado")
     """
-    from styles import plural
+    from app.styles import plural
     
     aguardando = contagem["rascunho"] + contagem["ajustes"]
     legenda = f"{plural(aguardando, 'rascunho aguardando', 'rascunhos aguardando')} revisão humana"
@@ -248,7 +248,7 @@ def situacao_ativos(contagem, gravacao):
     Returns:
         str: ex. "6 ativos · 5 aguardando revisão · salvos no OCI"
     """
-    from styles import plural
+    from app.styles import plural
 
     aguardando = contagem["rascunho"] + contagem["ajustes"]
     return f"{plural(contagem['total'], 'ativo', 'ativos')} · {aguardando} aguardando revisão · {gravacao}"

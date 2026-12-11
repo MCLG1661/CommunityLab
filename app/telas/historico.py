@@ -9,7 +9,7 @@ import streamlit as st
 from mocks import mock_data as m
 from services import data_service as svc
 from state import campo, definir, ir_para, resetar_lote, valor
-from styles import caixa, cabecalho, chip, esc, md, topbar
+from app.styles import caixa, cabecalho, chip, esc, md, topbar
 
 # Modo demonstração: lê diretamente da variável de ambiente (evita import pesado de src/)
 _modo_demo_str = os.getenv("MODO_DEMONSTRACAO", "").lower()

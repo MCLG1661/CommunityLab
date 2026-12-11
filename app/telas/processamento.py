@@ -8,7 +8,7 @@ import streamlit as st
 
 from services import data_service as svc
 from state import contagem_ativos_completa, ir_para, situacao_ativos, valor
-from styles import PROVEDORES_NOMES, caixa, cabecalho, esc, md, nome_provedor, topbar
+from app.styles import PROVEDORES_NOMES, caixa, cabecalho, esc, md, nome_provedor, topbar
 
 
 ETAPAS = [

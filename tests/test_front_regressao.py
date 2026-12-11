@@ -70,3 +70,37 @@ def test_regressao_front_completo():
 
 if __name__ == "__main__":
     test_regressao_front_completo()
+
+
+def test_idioma_painel_principal():
+    """A navegação e o conteúdo principal devem seguir a mesma sessão."""
+    at = AppTest.from_file(str(Path(__file__).parents[1] / "app/main.py"), default_timeout=10)
+    at.run()
+
+    def painel():
+        assert not at.exception
+        return "\n".join(item.value for item in at.main.markdown)
+
+    assert "Prévia das interações" in painel()
+    at.sidebar.radio(key="cc_language").set_value("EN").run()
+    assert "Import" in at.sidebar.button(key="nav_importacao").label
+    assert "Interaction preview" in painel()
+    assert "Prévia das interações" not in painel()
+    assert "Data structure" in painel()
+    assert "Demo data" in painel()
+    assert "Paste JSON" in at.main.tabs[1].label
+    assert "Filter by channel" in [x.label for x in at.main.selectbox]
+    assert "Import interactions" in " ".join(x.label for x in at.main.button)
+    for key, expected in [
+        ("dashboard", "Track imported interactions"),
+        ("historias", "No stories detected yet"),
+        ("estudio", "Content Studio"),
+        ("curadoria", "Curation"),
+        ("historico", "Saved batches"),
+        ("importacao", "Interaction preview"),
+    ]:
+        at.sidebar.button(key="nav_" + key).click().run()
+        assert expected in painel()
+    at.sidebar.radio(key="cc_language").set_value("PT").run()
+    assert "Prévia das interações" in painel()
+    assert "Interaction preview" not in painel()

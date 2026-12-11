@@ -3,7 +3,7 @@ from app.locale_ui import english as _english, labels
 import streamlit as st
 
 from state import CATEGORIA_TODAS, campo, contagem_ativos_completa, definir, estado_editorial, ir_para, legenda_ativos, resumo_ativos, valor
-from styles import PROVEDORES_NOMES, avatar, caixa, cabecalho, chip, esc, md, nome_provedor, plural, rotulo_natureza, topbar
+from app.styles import PROVEDORES_NOMES, avatar, caixa, cabecalho, chip, esc, md, nome_provedor, plural, rotulo_natureza, topbar
 
 
 def _kpi(coluna, rotulo, numero, legenda):

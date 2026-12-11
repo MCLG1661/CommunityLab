@@ -14,11 +14,11 @@ if str(RAIZ) not in sys.path:
     sys.path.insert(0, str(RAIZ))
 
 import streamlit as st
-from app.locale_ui import english as _english
+from app.locale_ui import english as _english, labels
 
 from state import MENU, campo, init_state, ir_para, reiniciar
-from styles import injetar_css, md
-from telas import curadoria, dashboard, estudio, historias, historico, importacao, processamento
+from app.styles import injetar_css, md
+from app.telas import curadoria, dashboard, estudio, historias, historico, importacao, processamento
 
 
 CSS_TUBO = """
@@ -120,8 +120,8 @@ with st.sidebar:
         )
 
     st.write("")
-    md(('<div class="cl-humana"><b>The decision is human.</b><br>The AI suggests stories and drafts..</div>' if _english() else '<div class="cl-humana"><b>A decisão é humana.</b><br>A IA sugere histórias e rascunhos. Seu time revisa antes de publicar.</div>'))
-    md(('<div class="cl-muted" style="margin-top:12px;"><b>CM</b> &nbsp;Comunidade e Marketing<br>Demonstration environment</div>' if _english() else '<div class="cl-muted" style="margin-top:12px;"><b>CM</b> &nbsp;Comunidade e Marketing<br>Ambiente demonstrativo</div>'))
+    md(('<div class="cl-humana"><b>The decision is human.</b><br>AI suggests stories and drafts. Your team reviews them before publication.</div>' if _english() else '<div class="cl-humana"><b>A decisão é humana.</b><br>A IA sugere histórias e rascunhos. Seu time revisa antes de publicar.</div>'))
+    md(('<div class="cl-muted" style="margin-top:12px;"><b>CM</b> &nbsp;Community and Marketing<br>Demonstration environment</div>' if _english() else '<div class="cl-muted" style="margin-top:12px;"><b>CM</b> &nbsp;Comunidade e Marketing<br>Ambiente demonstrativo</div>'))
 
     with st.expander(('⚙️ Demonstration mode' if _english() else "⚙️ Modo demonstração")):
         campo(st.checkbox, ('Simulate error while saving in OCI' if _english() else "Simular erro ao salvar no OCI"), "demo_erro_oci", False)
@@ -130,7 +130,7 @@ with st.sidebar:
             ('History Display Status' if _english() else "Estado da tela Histórico"),
             "demo_estado_oci",
             "Normal",
-            options=historico.ESTADOS_DEMO,
+            options=historico.ESTADOS_DEMO, format_func=labels(),
         )
         st.button(('Restart demonstration' if _english() else "Reiniciar demonstração"), on_click=reiniciar)
 

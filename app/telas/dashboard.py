@@ -4,7 +4,7 @@ from app.locale_ui import english as _english
 import streamlit as st
 
 from state import contagem_ativos_completa, ir_para, legenda_ativos, resumo_ativos
-from styles import cabecalho, md, plural, topbar
+from app.styles import cabecalho, md, plural, topbar
 
 
 def _kpi_card(titulo, valor, descricao, tipo="neutro"):
