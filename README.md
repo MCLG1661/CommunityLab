@@ -38,7 +38,7 @@ A collaborative ONE G10 hackathon project that turns digital community interacti
 
 **Portfolio repository:** esta é a cópia pessoal para apresentação profissional do projeto colaborativo ONE G10, Equipe 18. O [repositório da equipe](https://github.com/No-Country-simulation/G10-Brasil-Equipe-18) é a referência para o desenvolvimento colaborativo e seu estado mais recente. O estado técnico é apresentado nas seções seguintes.
 
-[Assistir à demonstração](https://youtu.be/y0ZyTRXie10) · [Arquitetura e documentação](docs/architecture/README.md) · [Plano de aceitação](docs/CATP_TEST_PLAN.md)
+[Aplicação online — demonstração](https://communitylab-intelligence.streamlit.app/) · [Assistir à demonstração](https://youtu.be/y0ZyTRXie10) · [Arquitetura e documentação](docs/architecture/README.md) · [Plano de aceitação](docs/CATP_TEST_PLAN.md)
 
 ---
 
