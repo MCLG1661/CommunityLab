@@ -5,7 +5,7 @@ import streamlit as st
 
 from services import data_service as svc
 from state import campo, definir, historia_por_id, ir_para, valor
-from styles import avatar, cabecalho, caixa, chip, conferencia_da_citacao_editada, conferencia_do_texto_case_editado, destacar, eh_case, esc, md, topbar
+from app.styles import avatar, cabecalho, caixa, chip, conferencia_da_citacao_editada, conferencia_do_texto_case_editado, destacar, eh_case, esc, md, topbar
 
 try:  # st.dialog existe a partir da 1.37; antes era experimental
     _dialogo = st.dialog
@@ -213,7 +213,7 @@ def render():
         topbar()
         cabecalho(
             ('Step 4 of 4 · Decide' if _english() else "Etapa 4 de 4 · Decidir"),
-            ('Curated' if _english() else "Curadoria"),
+            ('Curation' if _english() else "Curadoria"),
             ('Import interactions to generate drafts and make editorial decisions.' if _english() else "Importe interações para gerar rascunhos e tomar decisões editoriais."),
         )
         st.info(('There are no stories to cure yet. Choose a source on the Import screen.' if _english() else "Ainda não há histórias para curar. Escolha uma fonte na tela Importação."))
@@ -224,10 +224,10 @@ def render():
     hid = ss.historia_atual or ss.historias[0]["id"]
     h = historia_por_id(hid)
     topbar()
-    cabecalho(('Step 4 of 4 · Decide' if _english() else "Etapa 4 de 4 · Decidir"), ('Curated' if _english() else "Curadoria"), ('Review, validate and decide on each draft before any publication.' if _english() else "Revise, valide e decida sobre cada rascunho antes de qualquer publicação."))
+    cabecalho(('Step 4 of 4 · Decide' if _english() else "Etapa 4 de 4 · Decidir"), ('Curation' if _english() else "Curadoria"), ('Review, validate and decide on each draft before any publication.' if _english() else "Revise, valide e decida sobre cada rascunho antes de qualquer publicação."))
     aviso_reabertura = ss.pop("aviso_reabertura", "")
     if aviso_reabertura:
-        caixa("yellow", (f'<b>Lot reopened</b><br>{esc(aviso_reabertura)}' if _english() else f"<b>Lote reaberto</b><br>{esc(aviso_reabertura)}"))
+        caixa("yellow", (f'<b>Batch reopened</b><br>{esc(aviso_reabertura)}' if _english() else f"<b>Lote reaberto</b><br>{esc(aviso_reabertura)}"))
     if ss.get("erro_curadoria"):
         caixa("red", (f'<b>Decision not recorded in the bucket</b><br>{esc(ss.erro_curadoria)}' if _english() else f"<b>Decisão não gravada no bucket</b><br>{esc(ss.erro_curadoria)}"))
     st.button(('← Back to stories' if _english() else "← Voltar para histórias"), on_click=ir_para, args=("historias",))
@@ -362,7 +362,7 @@ def render():
         # Evidências citadas (ajuste 2: componente compartilhado)
         with st.container(border=True):
             md(('<b style="font-size:18px;">Evidence cited</b>' if _english() else '<b style="font-size:18px;">Evidências citadas</b>'))
-            from styles import evidencias_citadas
+            from app.styles import evidencias_citadas
             md(evidencias_citadas(h, ss.interacoes, modo_demonstracao=ss.get("proc_origem_analise") == "mock"))
 
     st.divider()

@@ -9,7 +9,7 @@ import streamlit as st
 
 from services import data_service as svc
 from state import CANAL_TODOS, campo, definir, ir_para, resetar_lote, valor
-from styles import cabecalho, chip, esc, md, plural, rotulo_natureza, topbar
+from app.styles import cabecalho, chip, esc, md, plural, rotulo_natureza, topbar
 
 
 def render():
@@ -232,7 +232,7 @@ def _colar_json():
         try:
             n = len(svc.interacoes_de_json(texto))
             valido = True
-            md((f'<span style="color:#047857;">✓ JSON valid · {n} recognised interactions</span>' if _english() else f'<span style="color:#047857;">✓ JSON válido · {n} interações reconhecidas</span>'))
+            md((f'<span style="color:#047857;">✓ Valid JSON · {n} recognized interactions</span>' if _english() else f'<span style="color:#047857;">✓ JSON válido · {n} interações reconhecidas</span>'))
         except ValueError as erro:
             st.error(str(erro))
         st.button(('Load JSON' if _english() else "Carregar JSON"), disabled=not valido, on_click=_carregar_json)
@@ -276,7 +276,7 @@ def _previa():
     
     origem = ss.arquivo.get("origem", "")
     if not interacoes:
-        detalhe = ('No loaded fonts. Choose a tab above to import data.' if _english() else "Nenhuma fonte carregada. Escolha uma aba acima para importar dados.")
+        detalhe = ('No data source loaded. Choose a tab above to import data.' if _english() else "Nenhuma fonte carregada. Escolha uma aba acima para importar dados.")
     elif origem == "Discord":
         detalhe = f"{esc(origem)} · {plural(len(canais), 'canal', 'canais')}"
     else:
