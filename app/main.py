@@ -4,6 +4,7 @@ Rodar (na raiz do repositório): streamlit run app/main.py
 """
 
 import sys
+from urllib.parse import quote
 from pathlib import Path
 
 # Garante a raiz do projeto no sys.path para imports de 'src'.
@@ -128,4 +129,22 @@ if ss.get("toast"):
     st.toast(ss.toast)
     ss.toast = None
 
+if ss.pagina == "dashboard":
+    md('<div class="cl-hero"><span class="cl-kicker">COMMUNITY INTELLIGENCE / WORKSPACE</span><h2>Da escuta ao impacto.</h2><p>Transforme interações em histórias e ativos, com revisão humana em cada decisão de publicação.</p><a href="https://primeperformancedigital.com.br/" target="_blank" rel="noopener noreferrer">Portfólio profissional · Prime Performance Digital</a></div>')
+
 TELAS[ss.pagina]()
+
+with st.container(border=True):
+    md('<div class="cl-feedback"><h3>Ajude-nos a evoluir o CommunityLab</h3><p>Encontrou um problema ou tem uma sugestão de melhoria?</p></div>')
+    with st.expander("Enviar feedback"):
+        st.caption("Não inclua dados pessoais, interações da comunidade ou conteúdo confidencial.")
+        categoria = st.selectbox("Categoria", ["Erro funcional", "Navegação", "Responsividade", "Visualização", "Sugestão", "Outro"], key="cl_feedback_category")
+        descricao = st.text_area("Descrição", max_chars=1500, key="cl_feedback_description")
+        consentimento = st.checkbox("Autorizo o uso do relato para suporte e melhoria.", key="cl_feedback_consent")
+        if descricao.strip() and consentimento:
+            corpo = f"Produto: CommunityLab\nCategoria: {categoria}\nDescrição: {descricao.strip()}"
+            st.link_button("Abrir e-mail para enviar", "mailto:contato@primeperformancedigital.com.br?subject=" + quote("[CommunityLab] Feedback") + "&body=" + quote(corpo))
+            st.caption("Conclua o envio no seu aplicativo de e-mail. O relato não é armazenado pelo CommunityLab.")
+        else:
+            st.caption("Preencha a descrição e autorize o uso do relato.")
+st.caption("CommunityLab · Projeto coletivo Oracle Next Education + Alura · [Portfólio Prime Performance Digital](https://primeperformancedigital.com.br/)")
