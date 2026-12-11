@@ -570,6 +570,14 @@ def analisar(interacoes: list, maximo: int = MAXIMO_HISTORIAS, timeout: int | No
     try:
         # O prompt do sistema e o payload dos dados
         prompt_texto = PROMPT.format(maximo=maximo)
+        from app.locale_ui import english
+        if english():
+            prompt_texto = prompt_texto.replace("português do Brasil", "inglês")
+            prompt_texto += (
+                "\nWrite original narrative, analysis, explanations, recommendations and drafts in English. "
+                "Keep the JSON schema, controlled vocabulary, IDs and classification labels unchanged. "
+                "Retain all names, source messages, verbatim fields, quotations and evidence in their original language."
+            )
         resultado = provider.gerar(
             prompt_texto,
             json.dumps(payload, ensure_ascii=False),

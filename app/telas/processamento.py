@@ -1,4 +1,6 @@
 
+
+from app.locale_ui import english as _english
 import os
 import time
 
@@ -16,6 +18,15 @@ ETAPAS = [
     ("Extração de fatos e citações", "Separação de evidências e trechos das mensagens de origem.", "extraindo fatos e citações"),
     ("Geração de ativos", "Criação de rascunhos para revisão humana.", "gerando rascunhos"),
     ("Salvando pacotes", "Armazenamento das histórias, evidências e rascunhos.", "salvando pacotes"),
+]
+
+STEPS_EN = [
+    ("Data cleanup", "Normalize fields and remove duplicates.", "cleaning data"),
+    ("Sentiment and topics", "Classify messages and community topics.", "analyzing sentiment and topics"),
+    ("Story detection", "Find stories with marketing potential.", "detecting stories"),
+    ("Facts and quotes", "Extract evidence and quotes from original messages.", "extracting facts and quotes"),
+    ("Content creation", "Create drafts for human review.", "generating drafts"),
+    ("Saving packages", "Store stories, evidence and drafts.", "saving packages"),
 ]
 
 VISUAL = {
@@ -108,7 +119,7 @@ def _desenhar(etapas, botoes):
     em_andamento = "andamento" in etapas
     com_erro = "erro" in etapas
     pct = round((concluidas + (0.5 if em_andamento else 0)) / len(etapas) * 100)
-    acao = next((ETAPAS[i][2] for i, e in enumerate(etapas) if e == "andamento"), "")
+    acao = next(((STEPS_EN if _english() else ETAPAS)[i][2] for i, e in enumerate(etapas) if e == "andamento"), "")
     pacotes = ss.get("pacotes_oci", [])
     persistido = etapas[5] == "concluida" and _pacotes_confirmados(pacotes)
     origem = ss.get("proc_origem_analise", "")
@@ -131,9 +142,9 @@ def _desenhar(etapas, botoes):
         )
 
     md(
-        '<div style="display:flex;justify-content:space-between;align-items:center;">'
+        (f"""<div style="display:flex;justify-content:space-between;align-items:center;"><span><b>Lot {esc(ss.lote_id)}</b> <span class="cl-muted">/ {esc(ss.arquivo['nome'])}</span></span><span class="chip chip-{tom}">{selo}</span></div>""" if _english() else '<div style="display:flex;justify-content:space-between;align-items:center;">'
         f'<span><b>Lote {esc(ss.lote_id)}</b> <span class="cl-muted">/ {esc(ss.arquivo["nome"])}</span></span>'
-        f'<span class="chip chip-{tom}">{selo}</span></div>'
+        f'<span class="chip chip-{tom}">{selo}</span></div>')
     )
     esq, dir_ = st.columns([2.1, 1])
     with esq:
@@ -147,8 +158,10 @@ def _desenhar(etapas, botoes):
                 f'<div class="cl-muted">{sub}</div>'
             )
             passos = ""
-            for (nome, desc, _), estado in zip(ETAPAS, etapas):
+            for (nome, desc, _), estado in zip(STEPS_EN if _english() else ETAPAS, etapas):
                 classe, simbolo, rotulo, cor_s = VISUAL[estado]
+                if _english():
+                    rotulo = {"concluida":"Complete", "andamento":"In progress", "pendente":"Pending", "erro":"Error"}[estado]
                 passos += (
                     f'<div class="cl-step"><div class="ico {classe}">{simbolo}</div>'
                     f'<div class="txt"><div class="t">{nome}</div><div class="d">{desc}</div></div>'
@@ -172,7 +185,7 @@ def _desenhar(etapas, botoes):
                 situacao = "Ativos ainda não gerados"
             ambiente = rotulo_ambiente(origem)
             md(
-                '<b style="font-size:17px;">Resumo do lote</b>'
+                (f"""<b style="font-size:17px;">Batch summary</b><hr style="margin:10px 0;border:none;border-top:1px solid #EEF0F4;"><div class="cl-kv"><span>Interactions</span><span>{len(ss.interacoes)}</span></div><div class="cl-kv"><span>Channels</span><span>{canais}</span></div><div class="cl-kv"><span>Origin</span><span>{esc(ss.arquivo['origem'])}</span></div><div class="cl-kv"><span>Environment</span><span>{ambiente}</span></div><hr style="margin:10px 0;border:none;border-top:1px solid #EEF0F4;"><b>{(len(historias) if historias_ok else '–')} identified stories</b><br><span class="cl-muted">{situacao}</span>""" if _english() else '<b style="font-size:17px;">Resumo do lote</b>'
                 '<hr style="margin:10px 0;border:none;border-top:1px solid #EEF0F4;">'
                 f'<div class="cl-kv"><span>Interações</span><span>{len(ss.interacoes)}</span></div>'
                 f'<div class="cl-kv"><span>Canais</span><span>{canais}</span></div>'
@@ -180,21 +193,21 @@ def _desenhar(etapas, botoes):
                 f'<div class="cl-kv"><span>Ambiente</span><span>{ambiente}</span></div>'
                 '<hr style="margin:10px 0;border:none;border-top:1px solid #EEF0F4;">'
                 f'<b>{len(historias) if historias_ok else "–"} histórias identificadas</b><br>'
-                f'<span class="cl-muted">{situacao}</span>'
+                f'<span class="cl-muted">{situacao}</span>')
             )
         with st.container(border=True):
             md(
-                '<b>O próximo passo é revisar</b><br><span class="cl-muted">'
+                ('<b>The next step is to review</b><br><span class="cl-muted">Original messages will be preserved. The generated assets are drafts and will not be automatically published.</span>' if _english() else '<b>O próximo passo é revisar</b><br><span class="cl-muted">'
                 'As mensagens originais serão preservadas. Os ativos gerados são rascunhos '
-                'e não serão publicados automaticamente.</span>'
+                'e não serão publicados automaticamente.</span>')
             )
 
     if demonstrativo and etapas[4] == "concluida":
         caixa(
             "gray",
-            "<b>Dados demonstrativos.</b><br>A análise real não foi concluída. "
+            ('<b>Demonstration data.</b><br>The actual analysis has not been completed. The stories presented are examples and should not be treated as results extracted from imported interactions.' if _english() else "<b>Dados demonstrativos.</b><br>A análise real não foi concluída. "
             "As histórias apresentadas são exemplos e não devem ser tratadas como "
-            "resultados extraídos das interações importadas.",
+            "resultados extraídos das interações importadas."),
         )
 
     if com_erro:
@@ -202,15 +215,15 @@ def _desenhar(etapas, botoes):
             if ss.get("proc_erro_truncada"):
                 caixa(
                     "red",
-                    "<b>A análise não coube no limite de saída da IA.</b><br>"
+                    ('<b>The analysis exceeded the AI output limit.</b><br>The response was cut short. The batch and interactions remain in this session. Retry the analysis without importing them again.' if _english() else "<b>A análise não coube no limite de saída da IA.</b><br>"
                     "A resposta foi cortada antes do fim. O lote e as interações "
                     "continuam nesta sessão; uma nova tentativa refaz a análise sem "
-                    "importar de novo.",
+                    "importar de novo."),
                 )
             else:
                 caixa("red", "<b>Falha na análise.</b><br>" + esc(ss.get("proc_erro_analise", "Erro desconhecido.")))
             if botoes:
-                st.button("↻ Tentar novamente", on_click=_retomar_processamento, key="retry_analise")
+                st.button(('↻ Try again' if _english() else "↻ Tentar novamente"), on_click=_retomar_processamento, key="retry_analise")
         else:
             motivo = ss.get("proc_erro_oci", "") or _motivo_falha(pacotes)
             caixa(
@@ -220,22 +233,22 @@ def _desenhar(etapas, botoes):
                 "Uma nova tentativa não repetirá a análise.",
             )
             if botoes:
-                st.button("↻ Tentar novamente", on_click=_retry, key="retry_oci")
+                st.button(('↻ Try again' if _english() else "↻ Tentar novamente"), on_click=_retry, key="retry_oci")
     elif persistido and concluidas == len(etapas):
         caixa(
             "green",
-            f"<b>Processamento concluído.</b> Os pacotes foram confirmados em {svc.storage_label()}. "
-            "Agora o time pode revisar os resultados.",
+            (f'<b>Processing completed.</b> Packages confirmed in {svc.storage_label()}. Now the team can review the results.' if _english() else f"<b>Processamento concluído.</b> Os pacotes foram confirmados em {svc.storage_label()}. "
+            "Agora o time pode revisar os resultados."),
         )
         if botoes:
-            st.button("Revisar histórias detectadas", type="primary", on_click=ir_para, args=("historias",))
+            st.button(('Review detected stories' if _english() else "Revisar histórias detectadas"), type="primary", on_click=ir_para, args=("historias",))
     else:
         caixa(
             "gray",
-            "<b>Análise em andamento</b><br>A extração usa o conteúdo das mensagens. "
-            "Ao concluir, será possível revisar as histórias e os rascunhos.",
+            ('<b>Analysis in progress</b><br>Extracting uses the content of messages. When finished, it will be possible to review the stories and drafts.' if _english() else "<b>Análise em andamento</b><br>A extração usa o conteúdo das mensagens. "
+            "Ao concluir, será possível revisar as histórias e os rascunhos."),
         )
-    st.caption("Os ativos são rascunhos sujeitos à revisão humana. Nenhum conteúdo será publicado automaticamente.")
+    st.caption(('Assets are drafts subject to human review. No content will be automatically published.' if _english() else "Os ativos são rascunhos sujeitos à revisão humana. Nenhum conteúdo será publicado automaticamente."))
 
 
 def _continuar_processamento(ss, etapas, area):
@@ -300,8 +313,8 @@ def render():
     ss = st.session_state
     topbar()
     cabecalho(
-        "Etapa 2 de 4 · Analisar", "Processamento",
-        "Acompanhe a análise das interações e a preparação dos rascunhos para o seu time.",
+        ('Step 2 of 4 · Analyze' if _english() else "Etapa 2 de 4 · Analisar"), ('Processing' if _english() else "Processamento"),
+        ('Follow the interaction analysis and preparation of drafts for your team.' if _english() else "Acompanhe a análise das interações e a preparação dos rascunhos para o seu time."),
     )
 
     if ss.proc_status == "processando":
@@ -321,7 +334,7 @@ def render():
         )
         caixa("gray", "<b>Processamento interrompido.</b><br>" + instrucao)
         st.button(
-            "↻ Tentar novamente" if analise_concluida else "↻ Recomeçar análise",
+            ('↻ Try again' if _english() else "↻ Tentar novamente") if analise_concluida else ('↻ Restart analysis' if _english() else "↻ Recomeçar análise"),
             on_click=_retomar_processamento,
             key="retomar_processamento",
         )
