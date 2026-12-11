@@ -1,4 +1,6 @@
 """Tela Histórico - Consulta e recuperação de registros persistidos no OCI."""
+
+from app.locale_ui import english as _english, labels
 import json
 import os
 
@@ -54,16 +56,16 @@ def _dialogo_json(caminho):
     dados = svc.conteudo_pacote(caminho)
     if dados is None:
         st.caption(caminho)
-        caixa("red", "<b>Não foi possível ler este objeto</b><br>"
+        caixa("red", ('<b>Could not read this object</b><br>The file does not exist in the bucket or read failed. No fictitious content is displayed.' if _english() else "<b>Não foi possível ler este objeto</b><br>"
                      "O arquivo não existe no bucket ou a leitura falhou. "
-                     "Nenhum conteúdo fictício é exibido.")
-        st.caption("Os ativos são rascunhos e aguardam revisão humana.")
+                     "Nenhum conteúdo fictício é exibido."))
+        st.caption(('The assets are drafts and await human review.' if _english() else "Os ativos são rascunhos e aguardam revisão humana."))
         return
     conteudo = json.dumps(dados, ensure_ascii=False, indent=2)
-    st.caption(f"{caminho} · Salvo com sucesso")
+    st.caption((f'{caminho} · Saved successfully' if _english() else f"{caminho} · Salvo com sucesso"))
     st.code(conteudo, language="json")
-    st.download_button("⬇ Baixar", data=conteudo, file_name=caminho.split("/")[-1], mime="application/json", key="dl_dialogo")
-    st.caption("Os ativos são rascunhos e aguardam revisão humana.")
+    st.download_button(('⬇ Download' if _english() else "⬇ Baixar"), data=conteudo, file_name=caminho.split("/")[-1], mime="application/json", key="dl_dialogo")
+    st.caption(('The assets are drafts and await human review.' if _english() else "Os ativos são rascunhos e aguardam revisão humana."))
 
 
 def aplicar_lote_recuperado(ss, lote):
@@ -120,16 +122,16 @@ def _reabrir_lote(caminho):
 @_dialogo("Reabrir este lote?")
 def _dialogo_reabrir(caminho, lote):
     ss = st.session_state
-    st.write(f"O lote atual da sessão ({ss.lote_id}) será substituído pelo lote {lote}.")
+    st.write((f'The current lot of the session ({ss.lote_id}) will be replaced by the lot {lote}.' if _english() else f"O lote atual da sessão ({ss.lote_id}) será substituído pelo lote {lote}."))
     if ss.get("erro_curadoria"):
-        caixa("red", "<b>Há decisões que não foram gravadas no bucket.</b><br>"
-                     "Se você continuar, elas serão perdidas.")
+        caixa("red", ('<b>There are decisions that have not been recorded in the bucket.</b><br>If you continue, they will be lost.' if _english() else "<b>Há decisões que não foram gravadas no bucket.</b><br>"
+                     "Se você continuar, elas serão perdidas."))
     else:
-        st.caption("As decisões já gravadas no bucket não são apagadas.")
+        st.caption(('Decisions already recorded in the bucket are not deleted.' if _english() else "As decisões já gravadas no bucket não são apagadas."))
     c1, c2 = st.columns(2)
-    if c1.button("Cancelar", key="reabrir_cancelar"):
+    if c1.button(('Cancel' if _english() else "Cancelar"), key="reabrir_cancelar"):
         st.rerun()
-    if c2.button("Reabrir lote", type="primary", key="reabrir_confirmar",
+    if c2.button(('Reopen batch' if _english() else "Reabrir lote"), type="primary", key="reabrir_confirmar",
                  on_click=_reabrir_lote, args=(caminho,)):
         st.rerun()
 
@@ -149,12 +151,19 @@ def _metricas(bucket, lotes, legenda_lotes, ultima, legenda_ultima, skeleton=Fal
     c1, c2, c3 = st.columns(3)
     itens = [(c1, "Bucket", bucket, "Disco local" if svc.storage_backend() == "local" else "Object Storage"), (c2, "Lotes salvos", lotes, legenda_lotes),
              (c3, "Última gravação", ultima, legenda_ultima)]
+    copy = {"Lotes salvos":"Saved batches", "Última gravação":"Last save",
+            "Nenhum lote processado":"No batches processed", "Nenhuma gravação":"No saves yet",
+            "Aguardando o primeiro lote":"Waiting for the first batch", "Disco local":"Local disk",
+            "indisponível":"unavailable", "Indisponível":"Unavailable", "Não consultada":"Not checked",
+            "Não foi possível atualizar":"Could not refresh", "Sem dados atuais do bucket":"No current bucket data"}
     for coluna, rotulo, grande, legenda in itens:
+        if _english():
+            rotulo, grande, legenda = (copy.get(v, v) for v in (rotulo, grande, legenda))
         with coluna:
             with st.container(border=True):
                 if skeleton:
-                    md(f'<span class="cl-muted">{rotulo}</span><div class="cl-skel" style="width:70%;height:26px;"></div>'
-                       '<span class="cl-muted">Consultando o bucket...</span>')
+                    md((f'<span class="cl-muted">{rotulo}</span><div class="cl-skel" style="width:70%;height:26px;"></div><span class="cl-muted">Consulting the bucket...</span>' if _english() else f'<span class="cl-muted">{rotulo}</span><div class="cl-skel" style="width:70%;height:26px;"></div>'
+                       '<span class="cl-muted">Consultando o bucket...</span>'))
                 else:
                     md(f'<span class="cl-muted">{rotulo}</span><div class="cl-big" style="font-size:22px;">{esc(grande)}</div>'
                        f'<span class="cl-muted">{esc(legenda)}</span>')
@@ -162,7 +171,7 @@ def _metricas(bucket, lotes, legenda_lotes, ultima, legenda_ultima, skeleton=Fal
 
 def _tabela(pacotes):
     ss = st.session_state
-    filtro = campo(st.radio, "Filtro", "f:oci", "Todos", options=FILTROS, horizontal=True, label_visibility="collapsed")
+    filtro = campo(st.radio, ('Filter' if _english() else "Filtro"), "f:oci", "Todos", options=FILTROS, format_func=labels(), horizontal=True, label_visibility="collapsed")
     if filtro == "Salvos":
         visiveis = [(i, p) for i, p in enumerate(pacotes) if p["status"] == "salvo"]
     elif filtro == "Com erro":
@@ -183,29 +192,29 @@ def _tabela(pacotes):
         if p["status"] == "salvo":
             c[4].markdown(chip("Salvo com sucesso", "green"), unsafe_allow_html=True)
             a1, a2, a3 = c[5].columns(3)
-            if a1.button("</> Ver JSON", key=f"ver_{p['caminho']}"):
+            if a1.button(('</> See JSON' if _english() else "</> Ver JSON"), key=f"ver_{p['caminho']}"):
                 _dialogo_json(p["caminho"])
             if "evidencia" not in p["caminho"]:  # só o pacote principal carrega as histórias
                 if ss.historias:
-                    if a3.button("↺ Reabrir", key=f"reabrir_{p['caminho']}"):
+                    if a3.button(('↺ Reopen' if _english() else "↺ Reabrir"), key=f"reabrir_{p['caminho']}"):
                         _dialogo_reabrir(p["caminho"], p["lote"])
                 else:
-                    a3.button("↺ Reabrir", key=f"reabrir_{p['caminho']}",
+                    a3.button(('↺ Reopen' if _english() else "↺ Reabrir"), key=f"reabrir_{p['caminho']}",
                               on_click=_reabrir_lote, args=(p["caminho"],))
             # Não lê o objeto durante a renderização: uma leitura por linha deixava a
             # tela lenta. O diálogo lê só no clique e já traz o botão de baixar.
-            if a2.button("⬇ Baixar", key=f"dl_{p['caminho']}"):
+            if a2.button(('⬇ Download' if _english() else "⬇ Baixar"), key=f"dl_{p['caminho']}"):
                 _dialogo_json(p["caminho"])
         else:
             c[4].markdown(chip("Falhou", "red"), unsafe_allow_html=True)
-            c[5].caption("Gravação não confirmada. Mantenha a sessão aberta.")
+            c[5].caption(('Unconfirmed save. Keep session open.' if _english() else "Gravação não confirmada. Mantenha a sessão aberta."))
     if not visiveis:
-        st.caption("Nenhum pacote neste filtro.")
+        st.caption(('No packages in this filter.' if _english() else "Nenhum pacote neste filtro."))
     st.divider()
     salvos = [p for p in pacotes if p["status"] == "salvo"]
     lotes = {p["lote"] for p in salvos}
     erros = len(pacotes) - len(salvos)
-    st.caption(f"{len(pacotes)} objetos · {len(lotes)} lote salvo · {erros} objeto com erro")
+    st.caption((f'{len(pacotes)} objects · {len(lotes)} lot saved · {erros} error object' if _english() else f"{len(pacotes)} objetos · {len(lotes)} lote salvo · {erros} objeto com erro"))
 
 
 def lote_mais_recente(pacotes):
@@ -217,8 +226,8 @@ def render():
     ss = st.session_state
     estado = valor("demo_estado_oci", "Normal")
     topbar()
-    cabecalho("Etapa 4 de 4 · Armazenamento", "Histórico",
-              "Pacotes de histórias, evidências e rascunhos salvos no seu bucket.", extra=chip("Local" if svc.storage_backend() == "local" else "OCI Always Free", "green"))
+    cabecalho(('Step 4 of 4 · Storage' if _english() else "Etapa 4 de 4 · Armazenamento"), ('History' if _english() else "Histórico"),
+              ('Packages of stories, evidence and drafts saved in your bucket.' if _english() else "Pacotes de histórias, evidências e rascunhos salvos no seu bucket."), extra=chip("Local" if svc.storage_backend() == "local" else "OCI Always Free", "green"))
 
     # Fonte principal e o bucket: recarregar a pagina nao pode esconder o que
     # ja foi gravado. A sessao serve de apoio quando o bucket esta vazio.
@@ -235,8 +244,8 @@ def render():
         unicos.append(pacote)
     pacotes = unicos
     if ss.get("erro_reabertura"):
-        caixa("red", f"<b>Não foi possível reabrir o lote</b><br>{esc(ss.erro_reabertura)}<br>"
-                     "O lote que estava aberto na sessão foi mantido.")
+        caixa("red", (f'<b>Could not reopen batch</b><br>{esc(ss.erro_reabertura)}<br>The batch that was open in the session was kept.' if _english() else f"<b>Não foi possível reabrir o lote</b><br>{esc(ss.erro_reabertura)}<br>"
+                     "O lote que estava aberto na sessão foi mantido."))
     motivo_erro = svc.erro_armazenamento()
     # Em modo demonstração (MODO_DEMONSTRACAO), oculta erro de credencial
     # Fora do modo demonstração, mostra erro de credencial explicitamente
@@ -245,26 +254,26 @@ def render():
     if estado == "Erro de conexão":
         c1, c2 = st.columns([4, 1])
         with c1:
-            caixa("red", "<b>Não foi possível consultar o bucket</b><br>Verifique a configuração do armazenamento e tente novamente. Os dados atuais não estão disponíveis.")
+            caixa("red", ('<b>Could not access the bucket</b><br>Check the storage configuration and try again. Current data is not available.' if _english() else "<b>Não foi possível consultar o bucket</b><br>Verifique a configuração do armazenamento e tente novamente. Os dados atuais não estão disponíveis."))
         with c2:
-            st.button("↻ Tentar novamente", on_click=_reconectar)
+            st.button(('↻ Try again' if _english() else "↻ Tentar novamente"), on_click=_reconectar)
         _metricas(svc.bucket_atual() or "indisponível", "Indisponível", "Não foi possível atualizar", "Não consultada", "Sem dados atuais do bucket")
         with st.container(border=True):
-            md('<b style="font-size:18px;">Pacotes salvos</b>')
-            md('<div style="text-align:center;padding:40px 0;">☁️<br><b>Os pacotes não puderam ser carregados</b><br>'
-               '<span class="cl-muted">A lista será exibida quando a conexão com o bucket for restabelecida.</span></div>')
+            md(('<b style="font-size:18px;">Saved Packages</b>' if _english() else '<b style="font-size:18px;">Pacotes salvos</b>'))
+            md(('<div style="text-align:center;padding:40px 0;">☁️<br><b>Packages could not be loaded</b><br><span class="cl-muted">List will be displayed when the connection to the bucket is restored.</span></div>' if _english() else '<div style="text-align:center;padding:40px 0;">☁️<br><b>Os pacotes não puderam ser carregados</b><br>'
+               '<span class="cl-muted">A lista será exibida quando a conexão com o bucket for restabelecida.</span></div>'))
     elif estado == "Carregando":
         _metricas("", "", "", "", "", skeleton=True)
         with st.container(border=True):
-            md('<b style="font-size:18px;">Pacotes salvos</b>' + '<div class="cl-skel"></div>' * 6
-               + '<span class="cl-muted">Consultando pacotes no Object Storage...</span>')
+            md(('<b style="font-size:18px;">Saved Packages</b>' if _english() else '<b style="font-size:18px;">Pacotes salvos</b>') + '<div class="cl-skel"></div>' * 6
+               + ('<span class="cl-muted">Querying packages in Object Storage...</span>' if _english() else '<span class="cl-muted">Consultando pacotes no Object Storage...</span>'))
     elif estado == "Vazio" or not pacotes:
         _metricas(svc.bucket_atual() or "indisponível", "0", "Nenhum lote processado", "Nenhuma gravação", "Aguardando o primeiro lote")
         with st.container(border=True):
-            md('<b style="font-size:18px;">Pacotes salvos</b>')
-            md('<div style="text-align:center;padding:30px 0;">📂<br><b>Nenhum pacote salvo ainda</b><br>'
-               '<span class="cl-muted">Processe um lote na Importação para guardar seus primeiros pacotes.</span></div>')
-            st.button("→ Ir para Importação", type="primary", on_click=ir_para, args=("importacao",))
+            md(('<b style="font-size:18px;">Saved Packages</b>' if _english() else '<b style="font-size:18px;">Pacotes salvos</b>'))
+            md(('<div style="text-align:center;padding:30px 0;">📂<br><b>No package saved yet</b><br><span class="cl-muted">Process a batch in Import to save your first packages.</span></div>' if _english() else '<div style="text-align:center;padding:30px 0;">📂<br><b>Nenhum pacote salvo ainda</b><br>'
+               '<span class="cl-muted">Processe um lote na Importação para guardar seus primeiros pacotes.</span></div>'))
+            st.button(('→ Go to Import' if _english() else "→ Ir para Importação"), type="primary", on_click=ir_para, args=("importacao",))
     else:
         salvos = [p for p in pacotes if p["status"] == "salvo"]
         lotes = {p["lote"] for p in salvos}
@@ -273,6 +282,6 @@ def render():
         _metricas(svc.bucket_atual() or "indisponível", str(len(lotes)), f"{len(salvos)} objetos no bucket", ultima or "Nenhuma gravação",
                   f"Lote {lote_recente}" if lote_recente else "Aguardando o primeiro lote")
         with st.container(border=True):
-            md('<b style="font-size:18px;">Pacotes salvos</b>')
+            md(('<b style="font-size:18px;">Saved Packages</b>' if _english() else '<b style="font-size:18px;">Pacotes salvos</b>'))
             _tabela(pacotes)
-    caixa("gray", "ⓘ Os pacotes guardam as histórias, os trechos citados e os rascunhos, não as mensagens originais. Nada é publicado automaticamente.")
+    caixa("gray", ('ⓘ Packages save stories, quoted snippets and drafts, not original messages. Nothing is automatically published.' if _english() else "ⓘ Os pacotes guardam as histórias, os trechos citados e os rascunhos, não as mensagens originais. Nada é publicado automaticamente."))

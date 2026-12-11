@@ -2,6 +2,7 @@
 import html as _html
 
 import streamlit as st
+from app.locale_ui import english as _english
 
 # Tokens de cor - Identidade visual CommunityLab
 AZUL_MARINHO = "#101B32"      # Sidebar e navegação
@@ -206,10 +207,10 @@ def rotulo_natureza(valor):
 
     natureza = svc.normalizar_natureza_dados(valor)
     if natureza == "ficticios":
-        return "Dados fictícios (declarado)", "yellow"
+        return ("Fictional data (declared)" if _english() else "Dados fictícios (declarado)"), "yellow"
     if natureza == "reais":
-        return "Dados reais (declarado)", "blue"
-    return "Natureza não informada", "gray"
+        return ("Real data (declared)" if _english() else "Dados reais (declarado)"), "blue"
+    return ("Data type unspecified" if _english() else "Natureza não informada"), "gray"
 
 
 def avatar(iniciais):
@@ -217,6 +218,9 @@ def avatar(iniciais):
 
 
 def topbar():
+    if _english():
+        md('<div class="cl-topbar"><span>Workspace &nbsp;›&nbsp; <b>ONE Program</b></span><span class="chip chip-gray">Demo data</span></div>')
+        return
     md(
         '<div class="cl-topbar"><span>Espaço de trabalho &nbsp;›&nbsp; <b>Programa ONE</b></span>'
         '<span class="chip chip-gray">Dados demonstrativos</span></div>'
@@ -255,11 +259,11 @@ def conferencia_html(confere, motivo):
     if confere is None:
         return f'<span class="cl-muted" style="font-size:12px;">{esc(motivo)}</span>'
     if confere and motivo == svc.MOTIVO_LITERAL:
-        return chip("Trecho literal conferido", "green")
+        return chip(("Exact quote verified" if _english() else "Trecho literal conferido"), "green")
     if confere:
-        return chip("Compatível com anonimização · a parte mascarada não é conferida", "blue")
+        return chip(("Consistent with anonymization · masked text not verified" if _english() else "Compatível com anonimização · a parte mascarada não é conferida"), "blue")
     return (
-        f'{chip("⚠ Não confere", "yellow")}'
+        f'{chip(("⚠ Mismatch" if _english() else "⚠ Não confere"), "yellow")}'
         f'<span class="cl-muted" style="font-size:12px;">{esc(motivo)}</span>'
     )
 
